@@ -1,0 +1,212 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Water Intake Tracker - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-tint fa-3x text-info mb-3"></i>
+                        <h2>Water Intake Tracker</h2>
+                        <p class="text-muted">Stay hydrated, stay healthy</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="amount_ml" class="form-label">
+                                    <i class="fas fa-glass-water me-2"></i>Amount (ml)
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="amount_ml" name="amount_ml" 
+                                           min="50" max="1000" step="50" value="250" required>
+                                    <span class="input-group-text">ml</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="time" class="form-label">
+                                    <i class="fas fa-clock me-2"></i>Time
+                                </label>
+                                <input type="time" class="form-control" id="time" name="time" 
+                                       value="{% now 'H:i' %}" required>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-info btn-lg">
+                                <i class="fas fa-plus me-2"></i>Add Water Intake
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Quick Add Buttons -->
+                    <div class="mt-4">
+                        <h6>Quick Add:</h6>
+                        <div class="row">
+                            <div class="col-3 mb-2">
+                                <button type="button" class="btn btn-outline-info w-100 quick-add" data-amount="200">
+                                    200ml
+                                </button>
+                            </div>
+                            <div class="col-3 mb-2">
+                                <button type="button" class="btn btn-outline-info w-100 quick-add" data-amount="250">
+                                    250ml
+                                </button>
+                            </div>
+                            <div class="col-3 mb-2">
+                                <button type="button" class="btn btn-outline-info w-100 quick-add" data-amount="500">
+                                    500ml
+                                </button>
+                            </div>
+                            <div class="col-3 mb-2">
+                                <button type="button" class="btn btn-outline-info w-100 quick-add" data-amount="1000">
+                                    1L
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5><i class="fas fa-chart-line me-2"></i>Today's Summary</h5>
+                    <div class="text-center mb-3">
+                        <h2 class="text-info">{{ total_today }}ml</h2>
+                        <p class="text-muted">Total Intake</p>
+                    </div>
+
+                    <!-- Progress towards daily goal -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <small>Daily Goal (2000ml)</small>
+                            <small>{{ total_today|floatformat:0 }}ml</small>
+                        </div>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-info" role="progressbar" 
+                                 data-percentage="{{ progress_percentage|floatformat:0 }}"
+                                 style="width: 0%;">
+                                {{ progress_percentage|floatformat:0 }}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Intakes -->
+                    {% if today_intake %}
+                    <h6>Today's Intakes:</h6>
+                    {% for intake in today_intake %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">{{ intake.time }}</span>
+                        <span class="badge bg-info">{{ intake.amount_ml }}ml</span>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Hydration Tips -->
+            <div class="card border-0 mt-3">
+                <div class="card-body">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Hydration Tips</h6>
+                    <div class="small">
+                        <div class="mb-2">💧 Drink 8 glasses (2L) daily</div>
+                        <div class="mb-2">🌅 Start with water in morning</div>
+                        <div class="mb-2">🏃‍♂️ Drink before/after exercise</div>
+                        <div class="mb-2">🥤 Carry a water bottle</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly History -->
+    {% if weekly_intake %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-week me-2"></i>Weekly History
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for intake in weekly_intake %}
+                                <tr>
+                                    <td>{{ intake.date|date:"M d, Y" }}</td>
+                                    <td>{{ intake.time }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ intake.amount_ml }}ml</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Quick add buttons
+document.querySelectorAll('.quick-add').forEach(button => {
+    button.addEventListener('click', function() {
+        const amount = this.getAttribute('data-amount');
+        document.getElementById('amount_ml').value = amount;
+        
+        // Auto-submit after a short delay
+        setTimeout(() => {
+            this.closest('form').submit();
+        }, 200);
+    });
+});
+
+// Calculate progress percentage
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBar = document.querySelector('.progress-bar');
+    const percentage = parseInt(progressBar.getAttribute('data-percentage')) || 0;
+    
+    // Set the actual width
+    progressBar.style.width = percentage + '%';
+    
+    // Update progress bar color based on percentage
+    if (percentage >= 100) {
+        progressBar.classList.remove('bg-info');
+        progressBar.classList.add('bg-success');
+    } else if (percentage >= 75) {
+        progressBar.classList.add('bg-info');
+    } else {
+        progressBar.classList.remove('bg-info');
+        progressBar.classList.add('bg-warning');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Dashboard - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="mb-2">
+                                <i class="fas fa-tachometer-alt text-primary me-3"></i>
+                                Welcome, {{ user.first_name|default:user.username }}!
+                            </h1>
+                            <p class="text-muted mb-0">Your personalized health dashboard</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="{% url 'health_advisor:health_prediction' %}" class="btn btn-primary me-2">
+                                <i class="fas fa-chart-line me-2"></i>Generate Predictions
+                            </a>
+                            <a href="{% url 'health_advisor:profile' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-user-edit me-2"></i>Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Health Metrics -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 bg-light">
+                <div class="card-body text-center">
+                    <i class="fas fa-weight fa-2x text-info mb-2"></i>
+                    <h5 class="card-title">BMI</h5>
+                    <h3 class="text-{{ bmi_status.color }}">{{ profile.bmi }}</h3>
+                    <span class="badge bg-{{ bmi_status.color }}">{{ bmi_status.status }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 bg-light">
+                <div class="card-body text-center">
+                    <i class="fas fa-fire fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title">BMR</h5>
+                    <h3>{{ profile.bmr }}</h3>
+                    <small class="text-muted">calories/day</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 bg-light">
+                <div class="card-body text-center">
+                    <i class="fas fa-running fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">Daily Calories</h5>
+                    <h3>{{ profile.daily_calories }}</h3>
+                    <small class="text-muted">calories/day</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 bg-light">
+                <div class="card-body text-center">
+                    <i class="fas fa-heartbeat fa-2x text-danger mb-2"></i>
+                    <h5 class="card-title">Age</h5>
+                    <h3>{{ profile.age }}</h3>
+                    <small class="text-muted">years</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Summary -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>Profile Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Gender:</strong></td>
+                            <td>{{ profile.get_gender_display }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Height:</strong></td>
+                            <td>{{ profile.height }} cm</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Weight:</strong></td>
+                            <td>{{ profile.weight }} kg</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Activity Level:</strong></td>
+                            <td>{{ profile.get_activity_level_display }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-notes-medical me-2"></i>Medical Conditions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if profile.medical_conditions.all %}
+                        {% for condition in profile.medical_conditions.all %}
+                            <span class="badge bg-warning text-dark m-1">{{ condition.name }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No medical conditions recorded</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Predictions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Health Risk Predictions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if predictions %}
+                        <div class="row">
+                            {% for prediction in predictions %}
+                                <div class="col-lg-6 mb-3">
+                                    <div class="card border-{% if prediction.risk_level == 'high' %}danger{% elif prediction.risk_level == 'moderate' %}warning{% else %}success{% endif %}">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h6 class="card-title mb-0">{{ prediction.disease.name }}</h6>
+                                                <span class="badge bg-{% if prediction.risk_level == 'high' %}danger{% elif prediction.risk_level == 'moderate' %}warning{% else %}success{% endif %}">
+                                                    {{ prediction.get_risk_level_display }}
+                                                </span>
+                                            </div>
+                                            
+                                            <!-- Risk Score Progress Bar -->
+                                            <div class="mb-3">
+                                                <div class="d-flex justify-content-between">
+                                                    <small>Risk Score</small>
+                                                    <small>{{ prediction.risk_score|floatformat:0 }}%</small>
+                                                </div>
+                                                <div class="progress" style="height: 8px;">
+                                                    <div class="progress-bar bg-{% if prediction.risk_score >= 70 %}danger{% elif prediction.risk_score >= 40 %}warning{% else %}success{% endif %}" 
+                                                         role="progressbar" style="width: {{ prediction.risk_score }}%"></div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mb-2">
+                                                <small class="text-muted"><strong>Factors:</strong></small>
+                                                <p class="small mb-2">{{ prediction.prediction_factors }}</p>
+                                            </div>
+                                            
+                                            <div>
+                                                <small class="text-muted"><strong>Recommendations:</strong></small>
+                                                <p class="small mb-0">{{ prediction.recommendations }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Health Predictions Yet</h5>
+                            <p class="text-muted mb-4">Generate your personalized health risk predictions based on your profile</p>
+                            <a href="{% url 'health_advisor:health_prediction' %}" class="btn btn-primary">
+                                <i class="fas fa-chart-line me-2"></i>Generate Predictions
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-bolt text-warning me-2"></i>Quick Actions
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <a href="{% url 'health_advisor:home' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-home me-2"></i>Browse Diseases
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <a href="{% url 'health_advisor:symptom_checker' %}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-stethoscope me-2"></i>Symptom Checker
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <a href="{% url 'health_advisor:profile' %}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-user-edit me-2"></i>Update Profile
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <a href="{% url 'health_advisor:health_prediction' %}" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-chart-line me-2"></i>New Prediction
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

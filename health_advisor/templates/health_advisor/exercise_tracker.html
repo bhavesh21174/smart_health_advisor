@@ -1,0 +1,270 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Exercise Tracker - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-running fa-3x text-warning mb-3"></i>
+                        <h2>Exercise Tracker</h2>
+                        <p class="text-muted">Track your workouts and stay fit</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="date" class="form-label">
+                                    <i class="fas fa-calendar me-2"></i>Date
+                                </label>
+                                <input type="date" class="form-control" id="date" name="date" 
+                                       value="{{ today|date:'Y-m-d' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="exercise_type" class="form-label">
+                                    <i class="fas fa-dumbbell me-2"></i>Exercise Type
+                                </label>
+                                <select class="form-select" id="exercise_type" name="exercise_type" required>
+                                    <option value="">Select type...</option>
+                                    <option value="cardio">Cardio</option>
+                                    <option value="strength">Strength Training</option>
+                                    <option value="flexibility">Flexibility</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="exercise_name" class="form-label">
+                                    <i class="fas fa-running me-2"></i>Exercise Name
+                                </label>
+                                <input type="text" class="form-control" id="exercise_name" name="exercise_name" 
+                                       placeholder="e.g., Morning Run, Push-ups" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="duration_minutes" class="form-label">
+                                    <i class="fas fa-clock me-2"></i>Duration (minutes)
+                                </label>
+                                <input type="number" class="form-control" id="duration_minutes" name="duration_minutes" 
+                                       min="1" max="300" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="calories_burned" class="form-label">
+                                    <i class="fas fa-fire me-2"></i>Calories Burned
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="calories_burned" name="calories_burned" 
+                                           min="0" max="1000" placeholder="0">
+                                    <span class="input-group-text">cal</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="notes" class="form-label">
+                                    <i class="fas fa-sticky-note me-2"></i>Notes (Optional)
+                                </label>
+                                <input type="text" class="form-control" id="notes" name="notes" 
+                                       placeholder="How did you feel?">
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-plus me-2"></i>Add Exercise
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5><i class="fas fa-chart-line me-2"></i>Today's Summary</h5>
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h4 class="text-warning">{{ total_duration_today }}</h4>
+                            <small class="text-muted">Minutes</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-danger">{{ total_calories_today }}</h4>
+                            <small class="text-muted">Calories</small>
+                        </div>
+                    </div>
+
+                    <!-- Today's Exercises -->
+                    {% if today_exercises %}
+                    <h6>Today's Workouts:</h6>
+                    {% for exercise in today_exercises %}
+                    <div class="card bg-white mb-2">
+                        <div class="card-body">
+                            <h6 class="text-warning mb-1">{{ exercise.exercise_name }}</h6>
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">{{ exercise.duration_minutes }} min</small>
+                                <small class="text-danger">{{ exercise.calories_burned }} cal</small>
+                            </div>
+                            {% if exercise.notes %}
+                                <small class="text-info">{{ exercise.notes|truncatewords:5 }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Exercise Suggestions -->
+            <div class="card border-0 mt-3">
+                <div class="card-body">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Quick Ideas</h6>
+                    <div class="small">
+                        <div class="mb-2">🏃‍♂️ 30 min jog (~300 cal)</div>
+                        <div class="mb-2">💪 20 min strength training (~150 cal)</div>
+                        <div class="mb-2">🧘‍♀️ 15 min yoga (~80 cal)</div>
+                        <div class="mb-2">🚴‍♂️ 45 min cycling (~400 cal)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Exercises -->
+    {% if recent_exercises %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Exercises
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Exercise</th>
+                                    <th>Type</th>
+                                    <th>Duration</th>
+                                    <th>Calories</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exercise in recent_exercises %}
+                                <tr>
+                                    <td>{{ exercise.date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <strong>{{ exercise.exercise_name }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ exercise.exercise_type }}">
+                                            {{ exercise.get_exercise_type_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ exercise.duration_minutes }} min</td>
+                                    <td>
+                                        {% if exercise.calories_burned %}
+                                            <span class="badge bg-danger">{{ exercise.calories_burned }} cal</span>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ exercise.notes|default:"-" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Auto-fill exercise suggestions
+document.getElementById('exercise_type').addEventListener('change', function() {
+    const exerciseName = document.getElementById('exercise_name');
+    const duration = document.getElementById('duration_minutes');
+    const calories = document.getElementById('calories_burned');
+    
+    const suggestions = {
+        'cardio': {
+            name: 'Morning Run',
+            duration: '30',
+            calories: '300'
+        },
+        'strength': {
+            name: 'Weight Training',
+            duration: '45',
+            calories: '200'
+        },
+        'flexibility': {
+            name: 'Yoga Session',
+            duration: '30',
+            calories: '100'
+        },
+        'sports': {
+            name: 'Basketball',
+            duration: '60',
+            calories: '400'
+        },
+        'other': {
+            name: 'Walking',
+            duration: '20',
+            calories: '80'
+        }
+    };
+    
+    if (this.value && suggestions[this.value]) {
+        exerciseName.value = suggestions[this.value].name;
+        duration.value = suggestions[this.value].duration;
+        calories.value = suggestions[this.value].calories;
+    }
+});
+
+// Auto-calculate calories based on duration and type
+function estimateCalories() {
+    const exerciseType = document.getElementById('exercise_type').value;
+    const duration = parseInt(document.getElementById('duration_minutes').value) || 0;
+    
+    const caloriesPerMinute = {
+        'cardio': 10,
+        'strength': 5,
+        'flexibility': 3,
+        'sports': 8,
+        'other': 4
+    };
+    
+    if (exerciseType && duration > 0) {
+        const estimatedCalories = duration * (caloriesPerMinute[exerciseType] || 5);
+        document.getElementById('calories_burned').value = estimatedCalories;
+    }
+}
+
+document.getElementById('duration_minutes').addEventListener('input', estimateCalories);
+document.getElementById('exercise_type').addEventListener('change', estimateCalories);
+</script>
+{% endblock %}

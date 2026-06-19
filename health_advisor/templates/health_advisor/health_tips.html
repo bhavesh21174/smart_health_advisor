@@ -1,0 +1,166 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Health Tips - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <i class="fas fa-lightbulb fa-3x text-warning mb-3"></i>
+        <h1>Health Tips & Advice</h1>
+        <p class="lead text-muted">Expert tips for a healthier lifestyle</p>
+    </div>
+
+    <!-- Featured Tips -->
+    {% if featured_tips %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2><i class="fas fa-star text-warning me-2"></i>Featured Tips</h2>
+        </div>
+        {% for tip in featured_tips %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-star fa-2x text-warning"></i>
+                    </div>
+                    <h5 class="card-title text-center">{{ tip.title }}</h5>
+                    <p class="card-text">{{ tip.content|truncatewords:30 }}</p>
+                    <div class="text-center">
+                        <span class="badge bg-primary">{{ tip.get_category_display }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- General Health Tips -->
+    <div class="row mb-5">
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heartbeat me-2"></i>General Health
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if general_tips %}
+                        {% for tip in general_tips %}
+                        <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <h6>{{ tip.title }}</h6>
+                            <p class="mb-0 small">{{ tip.content|truncatewords:20 }}</p>
+                            <small class="text-muted">{{ tip.created_at|date:"M d, Y" }}</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No general health tips available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Nutrition Tips -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-apple-alt me-2"></i>Nutrition
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if nutrition_tips %}
+                        {% for tip in nutrition_tips %}
+                        <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <h6>{{ tip.title }}</h6>
+                            <p class="mb-0 small">{{ tip.content|truncatewords:20 }}</p>
+                            <small class="text-muted">{{ tip.created_at|date:"M d, Y" }}</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No nutrition tips available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exercise Tips -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-running me-2"></i>Exercise & Fitness
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if exercise_tips %}
+                            {% for tip in exercise_tips %}
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6>{{ tip.title }}</h6>
+                                        <p class="mb-0 small">{{ tip.content|truncatewords:15 }}</p>
+                                        <small class="text-muted">{{ tip.created_at|date:"M d, Y" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-12">
+                                <p class="text-muted text-center">No exercise tips available yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Tips Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="text-center mb-4">
+                        <i class="fas fa-magic text-warning me-2"></i>Quick Health Tips
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-tint fa-2x text-primary mb-2"></i>
+                                <h6>Stay Hydrated</h6>
+                                <p class="small text-muted">Drink 8 glasses of water daily</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-walking fa-2x text-success mb-2"></i>
+                                <h6>Stay Active</h6>
+                                <p class="small text-muted">Walk 10,000 steps per day</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-bed fa-2x text-info mb-2"></i>
+                                <h6>Good Sleep</h6>
+                                <p class="small text-muted">Get 7-8 hours of sleep</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-smile fa-2x text-warning mb-2"></i>
+                                <h6>Reduce Stress</h6>
+                                <p class="small text-muted">Practice meditation daily</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

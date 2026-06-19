@@ -1,0 +1,101 @@
+id,disease_id,food,type
+1,1,Sugar,avoid
+2,1,White Bread,avoid
+3,1,Soft Drinks,avoid
+4,1,Sweets,avoid
+5,1,Cake,avoid
+6,1,Brown Rice,recommended
+7,1,Oats,recommended
+8,1,Spinach,recommended
+9,1,Almonds,recommended
+10,1,Beans,recommended
+11,2,Extra Salt,avoid
+12,2,Pickles,avoid
+13,2,Processed Food,avoid
+14,2,Chips,avoid
+15,2,Canned Soup,avoid
+16,2,Banana,recommended
+17,2,Spinach,recommended
+18,2,Oats,recommended
+19,2,Garlic,recommended
+20,2,Low Fat Milk,recommended
+21,3,Fried Food,avoid
+22,3,Butter,avoid
+23,3,Bacon,avoid
+24,3,Red Meat,avoid
+25,3,Fast Food,avoid
+26,3,Olive Oil,recommended
+27,3,Nuts,recommended
+28,3,Salmon,recommended
+29,3,Avocado,recommended
+30,3,Whole Grains,recommended
+31,4,Fried Snacks,avoid
+32,4,Butter,avoid
+33,4,Cream,avoid
+34,4,Fast Food,avoid
+35,4,Cheese,avoid
+36,4,Oats,recommended
+37,4,Apple,recommended
+38,4,Beans,recommended
+39,4,Barley,recommended
+40,4,Green Tea,recommended
+41,5,Burger,avoid
+42,5,Pizza,avoid
+43,5,Soft Drinks,avoid
+44,5,Cake,avoid
+45,5,French Fries,avoid
+46,5,Salad,recommended
+47,5,Vegetables,recommended
+48,5,Fruits,recommended
+49,5,Grilled Chicken,recommended
+50,5,Oats,recommended
+51,6,Junk Food,avoid
+52,6,Soda,avoid
+53,6,Coffee,avoid
+54,6,Alcohol,avoid
+55,6,Fast Food,avoid
+56,6,Spinach,recommended
+57,6,Beetroot,recommended
+58,6,Dates,recommended
+59,6,Pomegranate,recommended
+60,6,Lentils,recommended
+61,7,Spicy Food,avoid
+62,7,Coffee,avoid
+63,7,Fried Food,avoid
+64,7,Soda,avoid
+65,7,Chocolate,avoid
+66,7,Banana,recommended
+67,7,Yogurt,recommended
+68,7,Oatmeal,recommended
+69,7,Boiled Vegetables,recommended
+70,7,Coconut Water,recommended
+71,8,Cold Drinks,avoid
+72,8,Ice Cream,avoid
+73,8,Processed Meat,avoid
+74,8,Fried Food,avoid
+75,8,Artificial Additives,avoid
+76,8,Apple,recommended
+77,8,Carrots,recommended
+78,8,Ginger,recommended
+79,8,Garlic,recommended
+80,8,Green Vegetables,recommended
+81,9,Salt,avoid
+82,9,Soda,avoid
+83,9,Processed Food,avoid
+84,9,Red Meat,avoid
+85,9,Fast Food,avoid
+86,9,Lemon Water,recommended
+87,9,Watermelon,recommended
+88,9,Cucumber,recommended
+89,9,Orange,recommended
+90,9,Coconut Water,recommended
+91,10,Alcohol,avoid
+92,10,Fried Food,avoid
+93,10,Fast Food,avoid
+94,10,Sugar,avoid
+95,10,Soft Drinks,avoid
+96,10,Leafy Vegetables,recommended
+97,10,Beetroot,recommended
+98,10,Apple,recommended
+99,10,Garlic,recommended
+100,10,Green Tea,recommended

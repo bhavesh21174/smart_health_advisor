@@ -1,0 +1,41 @@
+id,symptom,possible_disease
+1,Frequent urination,Diabetes
+2,Excess thirst,Diabetes
+3,Blurred vision,Diabetes
+4,Fatigue,Diabetes
+5,Headache,Hypertension
+6,Dizziness,Hypertension
+7,Chest pain,Heart Disease
+8,Shortness of breath,Heart Disease
+9,Weight gain,Obesity
+10,Low energy,Anemia
+11,Acid reflux,Acidity
+12,Stomach burning,Acidity
+13,Wheezing,Asthma
+14,Breathlessness,Asthma
+15,Severe back pain,Kidney Stones
+16,Pain while urinating,Kidney Stones
+17,Yellow skin,Liver Disease
+18,Abdominal swelling,Liver Disease
+19,Nausea,Gastritis
+20,Stomach pain,Gastritis
+21,Joint pain,Arthritis
+22,Joint stiffness,Arthritis
+23,Weight changes,Thyroid Disorder
+24,Hair loss,Thyroid Disorder
+25,Irregular periods,PCOS
+26,Acne,PCOS
+27,Severe headache,Migraine
+28,Sensitivity to light,Migraine
+29,Sad mood,Depression
+30,Loss of interest,Depression
+31,Hard stool,Constipation
+32,Abdominal discomfort,Constipation
+33,Loose stool,Diarrhea
+34,Dehydration,Diarrhea
+35,Fever,Flu
+36,Body aches,Flu
+37,Bone weakness,Osteoporosis
+38,Back pain,Osteoporosis
+39,Muscle weakness,Anemia
+40,Pale skin,Anemia

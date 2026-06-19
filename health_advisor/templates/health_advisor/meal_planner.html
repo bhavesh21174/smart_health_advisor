@@ -1,0 +1,210 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Meal Planner - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-utensils fa-3x text-success mb-3"></i>
+                        <h2>Meal Planner</h2>
+                        <p class="text-muted">Plan your meals for a healthier lifestyle</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="date" class="form-label">
+                                    <i class="fas fa-calendar me-2"></i>Date
+                                </label>
+                                <input type="date" class="form-control" id="date" name="date" 
+                                       value="{{ today|date:'Y-m-d' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="meal_type" class="form-label">
+                                    <i class="fas fa-clock me-2"></i>Meal Type
+                                </label>
+                                <select class="form-select" id="meal_type" name="meal_type" required>
+                                    <option value="">Select meal type...</option>
+                                    <option value="breakfast">Breakfast</option>
+                                    <option value="lunch">Lunch</option>
+                                    <option value="dinner">Dinner</option>
+                                    <option value="snack">Snack</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="food_items" class="form-label">
+                                <i class="fas fa-list me-2"></i>Food Items
+                            </label>
+                            <textarea class="form-control" id="food_items" name="food_items" rows="3" 
+                                      placeholder="List the food items for this meal..." required></textarea>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="calories" class="form-label">
+                                    <i class="fas fa-fire me-2"></i>Estimated Calories
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="calories" name="calories" 
+                                           min="0" max="2000" placeholder="0">
+                                    <span class="input-group-text">cal</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="notes" class="form-label">
+                                    <i class="fas fa-sticky-note me-2"></i>Notes (Optional)
+                                </label>
+                                <input type="text" class="form-control" id="notes" name="notes" 
+                                       placeholder="Preparation notes...">
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save me-2"></i>Save Meal Plan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Meals -->
+        <div class="col-lg-4">
+            {% if today_meals %}
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5><i class="fas fa-calendar-day me-2"></i>Today's Meals</h5>
+                    {% for meal in today_meals %}
+                    <div class="card bg-white mb-2">
+                        <div class="card-body">
+                            <h6 class="text-primary">{{ meal.get_meal_type_display }}</h6>
+                            <p class="mb-1 small">{{ meal.food_items|truncatewords:10 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">{{ meal.calories }} cal</small>
+                                {% if meal.notes %}
+                                    <small class="text-info"><i class="fas fa-sticky-note"></i></small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Quick Meal Suggestions -->
+            <div class="card border-0 mt-3">
+                <div class="card-body">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Quick Ideas</h6>
+                    <div class="small">
+                        <div class="mb-2">
+                            <strong>Breakfast:</strong> Oatmeal with fruits
+                        </div>
+                        <div class="mb-2">
+                            <strong>Lunch:</strong> Grilled chicken salad
+                        </div>
+                        <div class="mb-2">
+                            <strong>Dinner:</strong> Vegetable stir-fry
+                        </div>
+                        <div class="mb-2">
+                            <strong>Snack:</strong> Greek yogurt with nuts
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Week View -->
+    {% if week_meals %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-week me-2"></i>Week Meal Plan
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Meal Type</th>
+                                    <th>Food Items</th>
+                                    <th>Calories</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for meal in week_meals %}
+                                <tr>
+                                    <td>{{ meal.date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ meal.get_meal_type_display }}</span>
+                                    </td>
+                                    <td>{{ meal.food_items|truncatewords:8 }}</td>
+                                    <td>{{ meal.calories }} cal</td>
+                                    <td>{{ meal.notes|default:"-" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Auto-fill meal suggestions
+document.getElementById('meal_type').addEventListener('change', function() {
+    const foodItems = document.getElementById('food_items');
+    const calories = document.getElementById('calories');
+    
+    const suggestions = {
+        'breakfast': {
+            items: 'Oatmeal with fresh berries, honey, and nuts',
+            calories: '350'
+        },
+        'lunch': {
+            items: 'Grilled chicken salad with mixed vegetables and olive oil dressing',
+            calories: '450'
+        },
+        'dinner': {
+            items: 'Baked salmon with quinoa and steamed broccoli',
+            calories: '550'
+        },
+        'snack': {
+            items: 'Greek yogurt with almonds and a banana',
+            calories: '200'
+        }
+    };
+    
+    if (this.value && suggestions[this.value]) {
+        foodItems.value = suggestions[this.value].items;
+        calories.value = suggestions[this.value].calories;
+    }
+});
+</script>
+{% endblock %}

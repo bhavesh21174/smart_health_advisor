@@ -1,0 +1,202 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Calorie Tracker - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-fire fa-3x text-warning mb-3"></i>
+                        <h2>Calorie Tracker</h2>
+                        <p class="text-muted">Track your daily calorie intake</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="date" class="form-label">
+                                    <i class="fas fa-calendar me-2"></i>Date
+                                </label>
+                                <input type="date" class="form-control" id="date" name="date" 
+                                       value="{{ today|date:'Y-m-d' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="target_calories" class="form-label">
+                                    <i class="fas fa-bullseye me-2"></i>Target Calories
+                                </label>
+                                <input type="number" class="form-control" id="target_calories" name="target_calories" 
+                                       value="{{ today_tracker.target_calories|default:2000 }}" min="1000" max="5000" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <label for="breakfast" class="form-label">
+                                    <i class="fas fa-sun me-2"></i>Breakfast
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="breakfast" name="breakfast" 
+                                           value="{{ today_tracker.breakfast|default:0 }}" min="0" max="2000">
+                                    <span class="input-group-text">cal</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <label for="lunch" class="form-label">
+                                    <i class="fas fa-cloud-sun me-2"></i>Lunch
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="lunch" name="lunch" 
+                                           value="{{ today_tracker.lunch|default:0 }}" min="0" max="2000">
+                                    <span class="input-group-text">cal</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <label for="dinner" class="form-label">
+                                    <i class="fas fa-moon me-2"></i>Dinner
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="dinner" name="dinner" 
+                                           value="{{ today_tracker.dinner|default:0 }}" min="0" max="2000">
+                                    <span class="input-group-text">cal</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <label for="snacks" class="form-label">
+                                    <i class="fas fa-cookie me-2"></i>Snacks
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="snacks" name="snacks" 
+                                           value="{{ today_tracker.snacks|default:0 }}" min="0" max="1000">
+                                    <span class="input-group-text">cal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-save me-2"></i>Save Tracker
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Summary -->
+        <div class="col-lg-4">
+            {% if today_tracker %}
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5><i class="fas fa-chart-pie me-2"></i>Today's Summary</h5>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Total Calories:</span>
+                            <strong>{{ today_tracker.total_calories }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Target:</span>
+                            <strong>{{ today_tracker.target_calories }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Remaining:</span>
+                            <strong class="{% if remaining_calories < 0 %}text-danger{% else %}text-success{% endif %}">
+                                {{ remaining_calories }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <small>Progress</small>
+                            <small>{{ today_tracker.total_calories|floatformat:0 }} / {{ today_tracker.target_calories }}</small>
+                        </div>
+                        <div class="progress" style="height: 15px;">
+                            <div class="progress-bar {% if today_tracker.total_calories > today_tracker.target_calories %}bg-danger{% elif today_tracker.total_calories > today_tracker.target_calories|add:'-200' %}bg-warning{% else %}bg-success{% endif %}" 
+                                 role="progressbar" style="width: {{ progress_percentage|floatformat:0 }}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Meal Breakdown -->
+                    <h6>Meal Breakdown</h6>
+                    <div class="row text-center">
+                        <div class="col-6 mb-2">
+                            <small>Breakfast</small>
+                            <div class="fw-bold text-warning">{{ today_tracker.breakfast }}</div>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <small>Lunch</small>
+                            <div class="fw-bold text-info">{{ today_tracker.lunch }}</div>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <small>Dinner</small>
+                            <div class="fw-bold text-primary">{{ today_tracker.dinner }}</div>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <small>Snacks</small>
+                            <div class="fw-bold text-secondary">{{ today_tracker.snacks }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Recent Trackers -->
+            {% if recent_trackers %}
+            <div class="card border-0 mt-3">
+                <div class="card-body">
+                    <h6><i class="fas fa-history me-2"></i>Recent Days</h6>
+                    {% for tracker in recent_trackers %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">{{ tracker.date|date:"M d" }}</span>
+                        {% if tracker.total_calories > tracker.target_calories %}
+                            <span class="badge bg-danger-light">
+                                {{ tracker.total_calories }} / {{ tracker.target_calories }}
+                            </span>
+                        {% elif tracker.total_calories > tracker.target_calories|add:'-200' %}
+                            <span class="badge bg-warning-light">
+                                {{ tracker.total_calories }} / {{ tracker.target_calories }}
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success-light">
+                                {{ tracker.total_calories }} / {{ tracker.target_calories }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-calculate total calories
+document.querySelectorAll('input[type="number"]').forEach(input => {
+    input.addEventListener('input', function() {
+        const breakfast = parseFloat(document.getElementById('breakfast').value) || 0;
+        const lunch = parseFloat(document.getElementById('lunch').value) || 0;
+        const dinner = parseFloat(document.getElementById('dinner').value) || 0;
+        const snacks = parseFloat(document.getElementById('snacks').value) || 0;
+        const total = breakfast + lunch + dinner + snacks;
+        
+        // You could display the total here if needed
+        console.log('Total calories:', total);
+    });
+});
+</script>
+{% endblock %}

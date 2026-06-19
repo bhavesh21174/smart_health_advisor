@@ -1,0 +1,134 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}BMI Calculator - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-weight fa-3x text-primary mb-3"></i>
+                        <h2>BMI Calculator</h2>
+                        <p class="text-muted">Calculate your Body Mass Index and track your progress</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="height" class="form-label">
+                                    <i class="fas fa-ruler-vertical me-2"></i>Height (cm)
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="height" name="height" 
+                                           min="50" max="250" step="0.1" required>
+                                    <span class="input-group-text">cm</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="weight" class="form-label">
+                                    <i class="fas fa-weight me-2"></i>Weight (kg)
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="weight" name="weight" 
+                                           min="20" max="300" step="0.1" required>
+                                    <span class="input-group-text">kg</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calculator me-2"></i>Calculate BMI
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- BMI Categories Reference -->
+                    <div class="mt-5">
+                        <h5><i class="fas fa-info-circle me-2"></i>BMI Categories</h5>
+                        <div class="row">
+                            <div class="col-md-3 col-6 mb-2">
+                                <div class="card border-primary">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-primary">Underweight</h6>
+                                        <p class="mb-0">&lt; 18.5</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-2">
+                                <div class="card border-success">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-success">Normal</h6>
+                                        <p class="mb-0">18.5 - 24.9</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-2">
+                                <div class="card border-warning">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-warning">Overweight</h6>
+                                        <p class="mb-0">25 - 29.9</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-2">
+                                <div class="card border-danger">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-danger">Obese</h6>
+                                        <p class="mb-0">≥ 30</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent BMI Calculations -->
+                    {% if recent_bmis %}
+                    <div class="mt-5">
+                        <h5><i class="fas fa-history me-2"></i>Recent Calculations</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Height</th>
+                                        <th>Weight</th>
+                                        <th>BMI</th>
+                                        <th>Category</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for bmi in recent_bmis %}
+                                    <tr>
+                                        <td>{{ bmi.created_at|date:"M d, Y H:i" }}</td>
+                                        <td>{{ bmi.height }} cm</td>
+                                        <td>{{ bmi.weight }} kg</td>
+                                        <td>
+                                            <span class="badge bg-{{ bmi_status.color }}">{{ bmi.bmi }}</span>
+                                        </td>
+                                        <td>{{ bmi.category }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

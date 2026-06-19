@@ -1,0 +1,549 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Nutrifact - Your Personal Health Companion{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section position-relative overflow-hidden" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 90vh; display: flex; align-items: center;">
+    <!-- Floating Background Icons -->
+    <div class="floating-icons">
+        <i class="fas fa-heartbeat floating-icon" style="top: 10%; left: 5%;"></i>
+        <i class="fas fa-apple-alt floating-icon" style="top: 20%; right: 10%; animation-delay: 1s;"></i>
+        <i class="fas fa-carrot floating-icon" style="bottom: 20%; left: 8%; animation-delay: 2s;"></i>
+        <i class="fas fa-leaf floating-icon" style="bottom: 10%; right: 5%; animation-delay: 3s;"></i>
+        <i class="fas fa-stethoscope floating-icon" style="top: 50%; left: 3%; animation-delay: 4s;"></i>
+        <i class="fas fa-user-md floating-icon" style="top: 40%; right: 8%; animation-delay: 5s;"></i>
+    </div>
+
+    <div class="container position-relative" style="z-index: 1;">
+        <div class="row align-items-center">
+            <!-- Left Content -->
+            <div class="col-lg-6 mb-5 mb-lg-0 animate-fade-in">
+                <div class="badge bg-white bg-opacity-20 text-white mb-3 px-3 py-2 rounded-pill">
+                    <i class="fas fa-sparkles me-2"></i>AI-Powered Health Platform
+                </div>
+                <h1 class="display-3 fw-bold text-white mb-4" style="font-size: 3.5rem; line-height: 1.2;">
+                    Nutrifact<br>
+                    <span class="text-white">Smart Nutrition</span>
+                </h1>
+                <p class="lead text-white-50 mb-4 fs-5">
+                    Get personalized food recommendations based on your health conditions. 
+                    AI-powered insights for a healthier lifestyle.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{% url 'health_advisor:symptom_checker' %}" class="btn btn-light btn-lg rounded-pill px-4 fw-semibold" style="color: #4F46E5;">
+                        <i class="fas fa-stethoscope me-2"></i>Check Symptoms
+                    </a>
+                    <a href="{% url 'health_advisor:quick_actions' %}" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-semibold">
+                        <i class="fas fa-rocket me-2"></i>Explore AI Tools
+                    </a>
+                </div>
+                <!-- Trust Indicators -->
+                <div class="d-flex flex-wrap gap-4 text-white-50">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Free to use</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-shield-alt text-success"></i>
+                        <span>Secure & Private</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-clock text-success"></i>
+                        <span>24/7 Available</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Content - Quick Health Check Card -->
+            <div class="col-lg-6 animate-fade-in" style="animation-delay: 0.3s;">
+                <div class="glass-card p-4 p-md-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                            <i class="fas fa-search text-white fs-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-0 text-dark">Quick Health Check</h4>
+                            <small class="text-muted">Get personalized food recommendations</small>
+                        </div>
+                    </div>
+                    
+                    <form id="diseaseForm">
+                        <div class="mb-4">
+                            <label for="disease_select" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-heartbeat me-2 text-primary"></i>Select Health Condition
+                            </label>
+                            <div class="position-relative">
+                                <select class="form-select form-select-lg form-control-modern" id="disease_select" required style="padding-left: 3rem;">
+                                    <option value="">Choose a condition...</option>
+                                    {% for disease in diseases %}
+                                        <option value="{{ disease.id }}">{{ disease.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <i class="fas fa-stethoscope position-absolute text-muted" style="left: 1rem; top: 50%; transform: translateY(-50%);"></i>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary-modern btn-modern w-100 btn-lg" style="background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%); border: none;">
+                            <i class="fas fa-utensils me-2"></i>Get Food Recommendations
+                            <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </form>
+
+                    <!-- Popular Searches -->
+                    <div class="mt-4 pt-3 border-top">
+                        <small class="text-muted d-block mb-2">Popular:</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'health_advisor:disease_advice' 1 %}" class="badge bg-light text-dark text-decoration-none rounded-pill px-3 py-2">Diabetes</a>
+                            <a href="{% url 'health_advisor:disease_advice' 2 %}" class="badge bg-light text-dark text-decoration-none rounded-pill px-3 py-2">Hypertension</a>
+                            <a href="{% url 'health_advisor:disease_advice' 3 %}" class="badge bg-light text-dark text-decoration-none rounded-pill px-3 py-2">Heart Disease</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wave Divider -->
+    <div class="position-absolute bottom-0 start-0 w-100" style="height: 100px;">
+        <svg viewBox="0 0 1440 100" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" class="w-100 h-100">
+            <path d="M0 50L48 45.7C96 41 192 32 288 33.2C384 34 480 46 576 52.3C672 58 768 58 864 52.3C960 46 1056 34 1152 33.2C1248 32 1344 41 1392 45.7L1440 50V100H1392C1344 100 1248 100 1152 100C1056 100 960 100 864 100C768 100 672 100 576 100C480 100 384 100 288 100C192 100 96 100 48 100H0V50Z" fill="#F8FAFC"/>
+        </svg>
+    </div>
+</section>
+
+<!-- Health Tools Dashboard Section -->
+<section class="py-5" style="background: #F8FAFC;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3">Health Tools</span>
+            <h2 class="section-title">Track Your Health Journey</h2>
+            <p class="section-subtitle">Powerful tools to monitor and improve your health</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- BMI Calculator -->
+            <div class="col-md-6 col-lg-3">
+                <div class="modern-card h-100 p-4 tool-card" style="border-radius: 20px;">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="bg-primary bg-opacity-10 rounded-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-weight text-primary fs-4"></i>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-link text-muted" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-2">BMI Calculator</h5>
+                    <p class="text-muted small mb-3">Calculate your Body Mass Index and understand your health status</p>
+                    <div class="progress mb-3" style="height: 4px;">
+                        <div class="progress-bar bg-primary" style="width: 75%;"></div>
+                    </div>
+                    <a href="{% url 'health_advisor:bmi_calculator' %}" class="btn btn-primary w-100 rounded-pill">
+                        Calculate BMI <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Calorie Tracker -->
+            <div class="col-md-6 col-lg-3">
+                <div class="modern-card h-100 p-4 tool-card" style="border-radius: 20px; border-top: 4px solid #22C55E;">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="bg-success bg-opacity-10 rounded-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-fire text-success fs-4"></i>
+                        </div>
+                        <span class="badge bg-success bg-opacity-10 text-success">Active</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Calorie Tracker</h5>
+                    <p class="text-muted small mb-3">Monitor your daily calorie intake and maintain a balanced diet</p>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="bg-success rounded-circle" style="width: 8px; height: 8px;"></div>
+                        <small class="text-muted">2,400 kcal today</small>
+                    </div>
+                    <a href="{% url 'health_advisor:calorie_tracker' %}" class="btn btn-outline-success w-100 rounded-pill">
+                        Track Calories <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Meal Planner -->
+            <div class="col-md-6 col-lg-3">
+                <div class="modern-card h-100 p-4 tool-card" style="border-radius: 20px; border-top: 4px solid #F59E0B;">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="bg-warning bg-opacity-10 rounded-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-utensils text-warning fs-4"></i>
+                        </div>
+                        <span class="badge bg-warning bg-opacity-10 text-warning">Popular</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Meal Planner</h5>
+                    <p class="text-muted small mb-3">Plan your weekly meals with personalized nutrition recommendations</p>
+                    <div class="d-flex gap-1 mb-3">
+                        <div class="bg-warning rounded" style="width: 20%; height: 4px;"></div>
+                        <div class="bg-warning bg-opacity-50 rounded" style="width: 20%; height: 4px;"></div>
+                        <div class="bg-warning bg-opacity-25 rounded" style="width: 20%; height: 4px;"></div>
+                        <div class="bg-secondary bg-opacity-25 rounded" style="width: 20%; height: 4px;"></div>
+                        <div class="bg-secondary bg-opacity-25 rounded" style="width: 20%; height: 4px;"></div>
+                    </div>
+                    <a href="{% url 'health_advisor:meal_planner' %}" class="btn btn-outline-warning w-100 rounded-pill">
+                        Plan Meals <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Water Intake -->
+            <div class="col-md-6 col-lg-3">
+                <div class="modern-card h-100 p-4 tool-card" style="border-radius: 20px; border-top: 4px solid #06B6D4;">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="bg-info bg-opacity-10 rounded-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-tint text-info fs-4"></i>
+                        </div>
+                        <span class="badge bg-info bg-opacity-10 text-info">85%</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Water Intake</h5>
+                    <p class="text-muted small mb-3">Track your daily water consumption and stay hydrated</p>
+                    <div class="progress mb-3" style="height: 6px; background: #E0F2FE;">
+                        <div class="progress-bar bg-info" style="width: 85%;"></div>
+                    </div>
+                    <a href="{% url 'health_advisor:water_intake' %}" class="btn btn-outline-info w-100 rounded-pill">
+                        Track Water <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Health Conditions Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-3">
+            <div>
+                <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill mb-2">Health Library</span>
+                <h2 class="section-title mb-0">Popular Health Conditions</h2>
+            </div>
+            <a href="{% url 'health_advisor:symptom_checker' %}" class="btn btn-outline-primary rounded-pill px-4">
+                View All Conditions <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for disease in diseases|slice:":8" %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'health_advisor:disease_advice' disease.id %}" class="text-decoration-none">
+                    <div class="modern-card h-100 p-4 condition-card-hover" style="border-radius: 16px; border-left: 4px solid 
+                        {% if forloop.counter == 1 %}#EF4444
+                        {% elif forloop.counter == 2 %}#3B82F6
+                        {% elif forloop.counter == 3 %}#10B981
+                        {% elif forloop.counter == 4 %}#F59E0B
+                        {% elif forloop.counter == 5 %}#8B5CF6
+                        {% elif forloop.counter == 6 %}#EC4899
+                        {% elif forloop.counter == 7 %}#06B6D4
+                        {% else %}#84CC16{% endif %};"
+                    >
+                        <div class="d-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 50px; height: 50px; background: 
+                            {% if forloop.counter == 1 %}rgba(239, 68, 68, 0.1)
+                            {% elif forloop.counter == 2 %}rgba(59, 130, 246, 0.1)
+                            {% elif forloop.counter == 3 %}rgba(16, 185, 129, 0.1)
+                            {% elif forloop.counter == 4 %}rgba(245, 158, 11, 0.1)
+                            {% elif forloop.counter == 5 %}rgba(139, 92, 246, 0.1)
+                            {% elif forloop.counter == 6 %}rgba(236, 72, 153, 0.1)
+                            {% elif forloop.counter == 7 %}rgba(6, 182, 212, 0.1)
+                            {% else %}rgba(132, 204, 22, 0.1){% endif %};"
+                        >
+                            <i class="fas fa-heartbeat fs-5" style="color: 
+                                {% if forloop.counter == 1 %}#EF4444
+                                {% elif forloop.counter == 2 %}#3B82F6
+                                {% elif forloop.counter == 3 %}#10B981
+                                {% elif forloop.counter == 4 %}#F59E0B
+                                {% elif forloop.counter == 5 %}#8B5CF6
+                                {% elif forloop.counter == 6 %}#EC4899
+                                {% elif forloop.counter == 7 %}#06B6D4
+                                {% else %}#84CC16{% endif %};"
+                            ></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-2">{{ disease.name }}</h6>
+                        <p class="text-muted small mb-3">Personalized diet recommendations</p>
+                        <button class="btn btn-sm rounded-pill w-100" style="background: 
+                            {% if forloop.counter == 1 %}rgba(239, 68, 68, 0.1); color: #EF4444;
+                            {% elif forloop.counter == 2 %}rgba(59, 130, 246, 0.1); color: #3B82F6;
+                            {% elif forloop.counter == 3 %}rgba(16, 185, 129, 0.1); color: #10B981;
+                            {% elif forloop.counter == 4 %}rgba(245, 158, 11, 0.1); color: #F59E0B;
+                            {% elif forloop.counter == 5 %}rgba(139, 92, 246, 0.1); color: #8B5CF6;
+                            {% elif forloop.counter == 6 %}rgba(236, 72, 153, 0.1); color: #EC4899;
+                            {% elif forloop.counter == 7 %}rgba(6, 182, 212, 0.1); color: #06B6D4;
+                            {% else %}rgba(132, 204, 22, 0.1); color: #84CC16;{% endif %} border: none;"
+                        >
+                            <i class="fas fa-book-open me-1"></i>View Food Guide
+                        </button>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section with Animated Counters -->
+<section class="py-5" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="mb-3">
+                        <i class="fas fa-heartbeat text-danger fs-1"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-white mb-2 counter" data-target="{{ diseases.count }}">0</h2>
+                    <p class="text-white-50 mb-0">Health Conditions</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="mb-3">
+                        <i class="fas fa-carrot text-warning fs-1"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-white mb-2 counter" data-target="100">0</h2>
+                    <p class="text-white-50 mb-0">Food Recommendations</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="mb-3">
+                        <i class="fas fa-stethoscope text-info fs-1"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-white mb-2 counter" data-target="40">0</h2>
+                    <p class="text-white-50 mb-0">Symptoms Covered</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="mb-3">
+                        <i class="fas fa-clock text-success fs-1"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-white mb-2">24/7</h2>
+                    <p class="text-white-50 mb-0">Available</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Section -->
+<section class="py-5" style="background: #F8FAFC;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill mb-3">Why Choose Us</span>
+            <h2 class="section-title">Your Health Journey Starts Here</h2>
+            <p class="section-subtitle">Discover why thousands trust us for their health and nutrition needs</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="modern-card h-100 p-4 text-center" style="border-radius: 20px;">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-user-md text-primary fs-2"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Expert-Backed Advice</h5>
+                    <p class="text-muted small mb-0">All recommendations are based on medical research and reviewed by health professionals.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="modern-card h-100 p-4 text-center" style="border-radius: 20px;">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-chart-line text-success fs-2"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Track Everything</h5>
+                    <p class="text-muted small mb-0">Monitor your BMI, calories, water intake, and exercise all in one beautiful dashboard.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="modern-card h-100 p-4 text-center" style="border-radius: 20px;">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-mobile-alt text-info fs-2"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Mobile First</h5>
+                    <p class="text-muted small mb-0">Access your health advisor anytime, anywhere. Fully responsive on all devices.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="modern-card p-5 text-center" style="background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%); border-radius: 24px; border: none;">
+            <h2 class="text-white fw-bold mb-3">Ready to Transform Your Health?</h2>
+            <p class="text-white-50 mb-4 fs-5">Join thousands of users who trust Nutrifact for personalized nutrition guidance.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{% url 'health_advisor:register' %}" class="btn btn-light btn-lg rounded-pill px-5 fw-semibold" style="color: #4F46E5;">
+                    <i class="fas fa-user-plus me-2"></i>Get Started Free
+                </a>
+                <a href="{% url 'health_advisor:symptom_checker' %}" class="btn btn-outline-light btn-lg rounded-pill px-5 fw-semibold">
+                    <i class="fas fa-stethoscope me-2"></i>Check Symptoms
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Hero Section Enhancements */
+.hero-section {
+    position: relative;
+}
+
+.floating-icons {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.floating-icon {
+    position: absolute;
+    opacity: 0.15;
+    font-size: 2.5rem;
+    color: white;
+    animation: float 8s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+/* Tool Cards */
+.tool-card {
+    transition: all 0.3s ease;
+}
+
+.tool-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+/* Condition Cards */
+.condition-card-hover {
+    transition: all 0.3s ease;
+}
+
+.condition-card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+/* Counter Animation */
+.counter {
+    background: linear-gradient(135deg, #fff 0%, #e0e7ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Scroll Animations */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2.5rem !important;
+    }
+    
+    .section-title {
+        font-size: 1.75rem;
+    }
+    
+    .glass-card {
+        margin-top: 2rem;
+    }
+}
+</style>
+
+<script>
+// Disease Form Submission
+document.getElementById('diseaseForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const diseaseId = document.getElementById('disease_select').value;
+    if (diseaseId) {
+        window.location.href = '/disease/' + diseaseId + '/';
+    } else {
+        alert('Please select a health condition');
+    }
+});
+
+// Animated Counters
+const counters = document.querySelectorAll('.counter');
+const speed = 200;
+
+const animateCounters = () => {
+    counters.forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+        const count = +counter.innerText;
+        const inc = target / speed;
+
+        if (count < target) {
+            counter.innerText = Math.ceil(count + inc);
+            setTimeout(animateCounters, 20);
+        } else {
+            counter.innerText = target + '+';
+        }
+    });
+};
+
+// Intersection Observer for counters
+const observerOptions = {
+    threshold: 0.5
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            animateCounters();
+            observer.unobserve(entry.target);
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.counter').forEach(counter => {
+    observer.observe(counter.parentElement.parentElement);
+});
+
+// Scroll Animation for elements
+const scrollElements = document.querySelectorAll('.modern-card');
+
+const elementInView = (el, dividend = 1) => {
+    const elementTop = el.getBoundingClientRect().top;
+    return (
+        elementTop <= (window.innerHeight || document.documentElement.clientHeight) / dividend
+    );
+};
+
+const displayScrollElement = (element) => {
+    element.classList.add('animate-fade-in');
+};
+
+const handleScrollAnimation = () => {
+    scrollElements.forEach((el) => {
+        if (elementInView(el, 1.1)) {
+            displayScrollElement(el);
+        }
+    });
+};
+
+window.addEventListener('scroll', () => { 
+    handleScrollAnimation();
+});
+
+// Initialize
+handleScrollAnimation();
+</script>
+{% endblock %}

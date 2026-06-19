@@ -1,0 +1,169 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}{{ disease.name }} - Diet Recommendations{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'health_advisor:home' %}">Home</a></li>
+            <li class="breadcrumb-item active">{{ disease.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Disease Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="mb-3">
+                                <i class="fas fa-heartbeat text-danger me-3"></i>{{ disease.name }}
+                            </h1>
+                            <p class="lead">{{ disease.description }}</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="{% url 'health_advisor:home' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Tips -->
+    {% if disease.health_tips %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="health-tip">
+                <h5 class="mb-3">
+                    <i class="fas fa-lightbulb text-warning me-2"></i>Health Tips for {{ disease.name }}
+                </h5>
+                <p class="mb-0">{{ disease.health_tips|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Food Recommendations -->
+    <div class="row">
+        <!-- Recommended Foods -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-success card-hover h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>Recommended Foods
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recommended_foods %}
+                        <div class="food-list">
+                            {% for food in recommended_foods %}
+                            <span class="food-item recommended">
+                                <i class="fas fa-check me-1"></i>{{ food.food_name }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-success">
+                                <i class="fas fa-info-circle me-1"></i>
+                                These foods may help manage your condition and improve overall health.
+                            </small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No specific food recommendations available for this condition.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Foods to Avoid -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-danger card-hover h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-times-circle me-2"></i>Foods to Avoid
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if avoid_foods %}
+                        <div class="food-list">
+                            {% for food in avoid_foods %}
+                            <span class="food-item avoid">
+                                <i class="fas fa-times me-1"></i>{{ food.food_name }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-danger">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                These foods may worsen your condition and should be limited or avoided.
+                            </small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No specific foods to avoid listed for this condition.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Information -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-info-circle text-info me-2"></i>Important Disclaimer
+                    </h5>
+                    <p class="card-text mb-0">
+                        The dietary recommendations provided here are for general guidance only. 
+                        Always consult with a qualified healthcare professional or registered dietitian 
+                        before making significant changes to your diet, especially if you have existing 
+                        health conditions or are taking medications.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <button class="btn btn-primary me-2" onclick="window.print()">
+                <i class="fas fa-print me-2"></i>Print Recommendations
+            </button>
+            <a href="{% url 'health_advisor:symptom_checker' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-stethoscope me-2"></i>Try Symptom Checker
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .navbar, .footer, .btn, .breadcrumb {
+        display: none !important;
+    }
+    .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 20px !important;
+    }
+    .card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+</style>
+{% endblock %}

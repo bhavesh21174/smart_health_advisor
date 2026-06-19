@@ -1,0 +1,195 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Symptom Analysis Results - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'health_advisor:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'health_advisor:symptom_checker' %}">Symptom Checker</a></li>
+            <li class="breadcrumb-item active">Results</li>
+        </ol>
+    </nav>
+
+    <!-- Results Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="mb-3">
+                        <i class="fas fa-search text-primary me-3"></i>Symptom Analysis Results
+                    </h1>
+                    <div class="bg-light p-3 rounded">
+                        <strong>Your described symptoms:</strong>
+                        <p class="mb-0 mt-2">"{{ symptoms }}"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ML Badge -->
+    {% if ml_used %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="alert alert-success">
+                <i class="fas fa-robot me-2"></i>
+                <strong>ML-Powered Analysis:</strong> Results enhanced using 
+                <span class="badge bg-primary">Random Forest</span>
+                <span class="badge bg-info">Naive Bayes</span>
+                <span class="badge bg-secondary">SVM</span>
+                ensemble learning algorithms.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Possible Conditions -->
+    <div class="row">
+        <div class="col-12">
+            {% if possible_diseases %}
+                <h3 class="mb-4">
+                    <i class="fas fa-clipboard-list text-info me-2"></i>Possible Conditions
+                </h3>
+                
+                {% for item in possible_diseases %}
+                {% with disease=item.disease %}
+                <div class="card {% if item.is_primary %}border-success{% else %}border-info{% endif %} mb-3 card-hover">
+                    <div class="card-header {% if item.is_primary %}bg-success{% else %}bg-info{% endif %} text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-heartbeat me-2"></i>{{ disease.name }}
+                            {% if item.is_primary %}
+                                <span class="badge bg-warning text-dark ms-2">
+                                    <i class="fas fa-star me-1"></i>Top Match
+                                </span>
+                            {% endif %}
+                        </h5>
+                        <div>
+                            {% if item.source == 'Rule-based (CSV)' %}
+                                <span class="badge bg-light text-dark">
+                                    <i class="fas fa-database me-1"></i>{{ item.source }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-light text-dark">
+                                    <i class="fas fa-brain me-1"></i>{{ item.source }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ disease.description }}</p>
+                        
+                        {% if item.confidence %}
+                        <div class="mb-3">
+                            <span class="badge {% if item.is_primary %}bg-success{% else %}bg-primary{% endif %} fs-6">
+                                <i class="fas fa-chart-line me-1"></i>
+                                Confidence: {{ item.confidence }}
+                            </span>
+                        </div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'health_advisor:disease_advice' disease.id %}" class="btn btn-primary">
+                                <i class="fas fa-utensils me-2"></i>View Diet Recommendations
+                            </a>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Click to see detailed food advice
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endwith %}
+                {% endfor %}
+            {% else %}
+                <div class="card border-warning">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-search fa-3x text-warning mb-3"></i>
+                        <h4 class="text-warning">No Matching Conditions Found</h4>
+                        <p class="text-muted mb-4">
+                            We couldn't find any conditions matching your symptoms in our database.
+                        </p>
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <div class="alert alert-info">
+                                    <h6 class="alert-heading">
+                                        <i class="fas fa-lightbulb me-2"></i>Suggestions:
+                                    </h6>
+                                    <ul class="mb-0 text-start">
+                                        <li>Try describing your symptoms with different keywords</li>
+                                        <li>Be more specific about your symptoms</li>
+                                        <li>Check our list of available conditions directly</li>
+                                        <li>Consult with a healthcare professional for accurate diagnosis</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <a href="{% url 'health_advisor:symptom_checker' %}" class="btn btn-warning me-2">
+                                <i class="fas fa-redo me-2"></i>Try Again
+                            </a>
+                            <a href="{% url 'health_advisor:home' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-list me-2"></i>Browse All Conditions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Important Notice -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="alert alert-danger" role="alert">
+                <h5 class="alert-heading">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Important Medical Notice
+                </h5>
+                <p class="mb-3">
+                    <strong>This symptom checker is not a medical diagnosis tool.</strong> 
+                    The results combine rule-based keyword matching with Machine Learning (Random Forest, Naive Bayes, SVM) 
+                    predictions and should not be considered as definitive medical advice.
+                </p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-check text-success me-2"></i>What this tool provides:</h6>
+                        <ul class="mb-0">
+                            <li>Possible conditions based on symptom keywords</li>
+                            <li>ML-powered disease prediction with confidence scores</li>
+                            <li>Ensemble learning from multiple algorithms (RF, NB, SVM)</li>
+                            <li>General dietary information for those conditions</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-times text-danger me-2"></i>What this tool cannot do:</h6>
+                        <ul class="mb-0">
+                            <li>Provide medical diagnosis</li>
+                            <li>Replace professional medical consultation</li>
+                            <li>Handle emergency medical situations</li>
+                        </ul>
+                    </div>
+                </div>
+                <hr>
+                <p class="mb-0 text-center">
+                    <strong>If you are experiencing severe symptoms or a medical emergency, 
+                    please contact emergency services immediately or visit the nearest emergency room.</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4 mb-5">
+        <div class="col-12 text-center">
+            <a href="{% url 'health_advisor:symptom_checker' %}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-redo me-2"></i>Check Different Symptoms
+            </a>
+            <a href="{% url 'health_advisor:home' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

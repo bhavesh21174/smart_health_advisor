@@ -1,0 +1,183 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Register - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-plus fa-3x text-success mb-3"></i>
+                        <h2>Create Your Account</h2>
+                        <p class="text-muted">Join us for personalized health recommendations</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- User Information -->
+                        <h5 class="mb-3"><i class="fas fa-user me-2"></i>Personal Information</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_first_name" class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="id_first_name" name="first_name" 
+                                       value="{{ user_form.first_name.value|default:'' }}" required>
+                                {% if user_form.first_name.errors %}
+                                    <div class="text-danger small">{{ user_form.first_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_last_name" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="id_last_name" name="last_name" 
+                                       value="{{ user_form.last_name.value|default:'' }}" required>
+                                {% if user_form.last_name.errors %}
+                                    <div class="text-danger small">{{ user_form.last_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="id_username" name="username" 
+                                       value="{{ user_form.username.value|default:'' }}" required>
+                                {% if user_form.username.errors %}
+                                    <div class="text-danger small">{{ user_form.username.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="id_email" name="email" 
+                                       value="{{ user_form.email.value|default:'' }}" required>
+                                {% if user_form.email.errors %}
+                                    <div class="text-danger small">{{ user_form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_password1" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="id_password1" name="password1" required>
+                                {% if user_form.password1.errors %}
+                                    <div class="text-danger small">{{ user_form.password1.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_password2" class="form-label">Confirm Password</label>
+                                <input type="password" class="form-control" id="id_password2" name="password2" required>
+                                {% if user_form.password2.errors %}
+                                    <div class="text-danger small">{{ user_form.password2.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Health Profile -->
+                        <h5 class="mb-3"><i class="fas fa-heartbeat me-2"></i>Health Profile</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-3 mb-3">
+                                <label for="id_age" class="form-label">Age</label>
+                                <input type="number" class="form-control" id="id_age" name="age" 
+                                       value="{{ profile_form.age.value|default:'' }}" min="1" max="120" required>
+                                {% if profile_form.age.errors %}
+                                    <div class="text-danger small">{{ profile_form.age.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="id_gender" class="form-label">Gender</label>
+                                <select class="form-select" id="id_gender" name="gender" required>
+                                    <option value="">Select Gender</option>
+                                    {% for value, label in profile_form.gender.field.choices %}
+                                        <option value="{{ value }}" {% if profile_form.gender.value == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                {% if profile_form.gender.errors %}
+                                    <div class="text-danger small">{{ profile_form.gender.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="id_height" class="form-label">Height (cm)</label>
+                                <input type="number" class="form-control" id="id_height" name="height" 
+                                       value="{{ profile_form.height.value|default:'' }}" min="50" max="250" required>
+                                {% if profile_form.height.errors %}
+                                    <div class="text-danger small">{{ profile_form.height.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="id_weight" class="form-label">Weight (kg)</label>
+                                <input type="number" class="form-control" id="id_weight" name="weight" 
+                                       value="{{ profile_form.weight.value|default:'' }}" min="20" max="300" required>
+                                {% if profile_form.weight.errors %}
+                                    <div class="text-danger small">{{ profile_form.weight.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="id_activity_level" class="form-label">Activity Level</label>
+                            <select class="form-select" id="id_activity_level" name="activity_level" required>
+                                <option value="">Select Activity Level</option>
+                                {% for value, label in profile_form.activity_level.field.choices %}
+                                    <option value="{{ value }}" {% if profile_form.activity_level.value == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if profile_form.activity_level.errors %}
+                                <div class="text-danger small">{{ profile_form.activity_level.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Existing Medical Conditions (if any)</label>
+                            <div class="row">
+                                {% for checkbox in profile_form.medical_conditions %}
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            {{ checkbox.tag }}
+                                            <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                                {{ checkbox.choice_label }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if profile_form.medical_conditions.errors %}
+                                <div class="text-danger small">{{ profile_form.medical_conditions.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Create Account
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="mb-0">
+                            Already have an account? 
+                            <a href="{% url 'health_advisor:login' %}" class="text-decoration-none">
+                                Login here
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

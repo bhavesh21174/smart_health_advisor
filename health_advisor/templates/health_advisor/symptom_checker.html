@@ -1,0 +1,193 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Symptom Checker - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'health_advisor:home' %}">Home</a></li>
+            <li class="breadcrumb-item active">Symptom Checker</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="display-5 mb-3">
+                    <i class="fas fa-stethoscope text-primary me-3"></i>Symptom Checker
+                </h1>
+                <p class="lead">Describe your symptoms and we'll suggest possible conditions</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Symptom Input Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="symptoms" class="form-label fw-bold">
+                                <i class="fas fa-comments me-2"></i>Describe Your Symptoms
+                            </label>
+                            <textarea 
+                                class="form-control" 
+                                id="symptoms" 
+                                name="symptoms" 
+                                rows="6" 
+                                placeholder="Please describe your symptoms in detail. For example: frequent thirst, increased urination, feeling tired, etc."
+                                required
+                            ></textarea>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Be as specific as possible about your symptoms for better results.
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg me-2">
+                                <i class="fas fa-search me-2"></i>Analyze Symptoms
+                            </button>
+                            <a href="{% url 'health_advisor:home' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tips Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">
+                        <i class="fas fa-lightbulb text-warning me-2"></i>Tips for Using the Symptom Checker
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-check text-success me-2"></i>Do Include:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-chevron-right small me-2"></i>Specific symptoms you're experiencing</li>
+                                <li><i class="fas fa-chevron-right small me-2"></i>Duration of symptoms</li>
+                                <li><i class="fas fa-chevron-right small me-2"></i>Any triggers or patterns</li>
+                                <li><i class="fas fa-chevron-right small me-2"></i>Related discomfort or pain</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-times text-danger me-2"></i>Don't Include:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-chevron-right small me-2"></i>Personal identification information</li>
+                                <li><i class="fas fa-chevron-right small me-2"></i>Exact medication names</li>
+                                <li><i class="fas fa-chevron-right small me-2"></i>Emergency medical situations</li>
+                                <li><i class="fas fa-chevron-right small me-2"></i>Severe or sudden symptoms</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-warning" role="alert">
+                <h5 class="alert-heading">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Important Medical Disclaimer
+                </h5>
+                <p class="mb-2">
+                    This symptom checker is for educational purposes only and is not a substitute for professional medical advice.
+                </p>
+                <hr>
+                <p class="mb-0">
+                    <strong>If you are experiencing severe symptoms, chest pain, difficulty breathing, or any medical emergency, 
+                    please seek immediate medical attention or call emergency services.</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Common Symptoms Examples -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h5 class="mb-3">Available Symptoms (40 total):</h5>
+            <div class="row">
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-tint text-danger me-1"></i>Frequent urination
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-fire text-warning me-1"></i>Acid reflux
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-heartbeat text-danger me-1"></i>Chest pain
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-lungs text-info me-1"></i>Wheezing
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-head-side-cough text-warning me-1"></i>Headache
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-dizzy text-info me-1"></i>Dizziness
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-weight text-success me-1"></i>Weight gain
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-battery-quarter text-warning me-1"></i>Low energy
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-brain text-primary me-1"></i>Blurred vision
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-bed text-secondary me-1"></i>Fatigue
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-bone text-danger me-1"></i>Joint pain
+                    </span>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-2">
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-thermometer-full text-danger me-1"></i>Fever
+                    </span>
+                </div>
+            </div>
+            <div class="mt-3">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Type any of these symptoms or combinations like "chest pain and shortness of breath"
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

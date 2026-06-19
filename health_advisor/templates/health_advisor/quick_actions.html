@@ -1,0 +1,211 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}Quick Actions - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="text-center mb-3">
+                <i class="fas fa-bolt text-warning me-2"></i>Quick Actions
+            </h2>
+            <p class="text-center text-muted">Access all health tools and features quickly</p>
+        </div>
+    </div>
+
+    <!-- Health Tools Grid -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">Health Tools</h4>
+        </div>
+        
+        <!-- BMI Calculator -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-weight"></i>
+                    </div>
+                    <h5>BMI Calculator</h5>
+                    <p class="text-muted small">Calculate your Body Mass Index</p>
+                    <a href="{% url 'health_advisor:bmi_calculator' %}" class="btn btn-primary w-100">
+                        Calculate
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calorie Tracker -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <h5>Calorie Tracker</h5>
+                    <p class="text-muted small">Track your daily calories</p>
+                    <a href="{% url 'health_advisor:calorie_tracker' %}" class="btn btn-success w-100">
+                        Track
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meal Planner -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h5>Meal Planner</h5>
+                    <p class="text-muted small">Plan your daily meals</p>
+                    <a href="{% url 'health_advisor:meal_planner' %}" class="btn btn-warning w-100">
+                        Plan
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Water Intake -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <h5>Water Intake</h5>
+                    <p class="text-muted small">Monitor hydration levels</p>
+                    <a href="{% url 'health_advisor:water_intake' %}" class="btn btn-info w-100">
+                        Track
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Features -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">Additional Features</h4>
+        </div>
+        
+        <!-- Exercise Tracker -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-running"></i>
+                    </div>
+                    <h5>Exercise Tracker</h5>
+                    <p class="text-muted small">Log your workouts</p>
+                    <a href="{% url 'health_advisor:exercise_tracker' %}" class="btn btn-outline-primary w-100">
+                        Track
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Symptom Checker -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h5>Symptom Checker</h5>
+                    <p class="text-muted small">Check your symptoms</p>
+                    <a href="{% url 'health_advisor:symptom_checker' %}" class="btn btn-outline-success w-100">
+                        Check
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Tips -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h5>Health Tips</h5>
+                    <p class="text-muted small">Daily health advice</p>
+                    <a href="{% url 'health_advisor:health_tips' %}" class="btn btn-outline-warning w-100">
+                        Explore
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <h5>Dashboard</h5>
+                    <p class="text-muted small">View your progress</p>
+                    <a href="{% url 'health_advisor:dashboard' %}" class="btn btn-outline-info w-100">
+                        View
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disease Selection -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">Quick Disease Check</h4>
+        </div>
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <form id="diseaseForm">
+                        <div class="row">
+                            <div class="col-md-8 mb-2">
+                                <select class="form-select" id="disease_select" required>
+                                    <option value="">Select a health condition...</option>
+                                    <option value="1">Diabetes</option>
+                                    <option value="2">Hypertension</option>
+                                    <option value="3">Heart Disease</option>
+                                    <option value="4">Obesity</option>
+                                    <option value="5">Anemia</option>
+                                    <option value="6">Acidity</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-search me-1"></i>Get Advice
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Home -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <a href="{% url 'health_advisor:home' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('diseaseForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const diseaseId = document.getElementById('disease_select').value;
+    if (diseaseId) {
+        window.location.href = '/disease/' + diseaseId + '/';
+    }
+});
+</script>
+{% endblock %}

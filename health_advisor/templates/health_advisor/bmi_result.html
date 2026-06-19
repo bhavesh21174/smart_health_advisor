@@ -1,0 +1,70 @@
+{% extends 'health_advisor/base.html' %}
+
+{% block title %}BMI Result - Nutrifact{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-weight fa-3x text-{{ bmi_status.color }} mb-3"></i>
+                        <h2>Your BMI Result</h2>
+                    </div>
+
+                    <!-- BMI Result Display -->
+                    <div class="text-center mb-4">
+                        <h1 class="display-1 text-{{ bmi_status.color }}">{{ bmi }}</h1>
+                        <span class="badge bg-{{ bmi_status.color }} fs-4 p-3">{{ category }}</span>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-ruler-vertical me-2"></i>Height</h6>
+                                    <p class="mb-0 fs-4">{{ height }} cm</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-weight me-2"></i>Weight</h6>
+                                    <p class="mb-0 fs-4">{{ weight }} kg</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="alert alert-{{ bmi_status.color }}">
+                        <h6><i class="fas fa-lightbulb me-2"></i>Recommendations</h6>
+                        {% if category == 'Underweight' %}
+                            <p class="mb-0">Consider consulting with a healthcare provider about healthy weight gain strategies. Focus on nutrient-dense foods and strength training exercises.</p>
+                        {% elif category == 'Normal weight' %}
+                            <p class="mb-0">Great job! Maintain your healthy weight through balanced nutrition and regular physical activity. Continue your healthy lifestyle habits.</p>
+                        {% elif category == 'Overweight' %}
+                            <p class="mb-0">Consider adopting a balanced diet and increasing physical activity. Aim for gradual weight loss through sustainable lifestyle changes.</p>
+                        {% else %}
+                            <p class="mb-0">It's important to consult with a healthcare provider for a comprehensive weight management plan. Focus on gradual changes to diet and exercise habits.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="text-center">
+                        <a href="{% url 'health_advisor:bmi_calculator' %}" class="btn btn-primary me-2">
+                            <i class="fas fa-calculator me-2"></i>Calculate Again
+                        </a>
+                        <a href="{% url 'health_advisor:dashboard' %}" class="btn btn-success">
+                            <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
